@@ -11,8 +11,6 @@
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-soft: rgba(37, 99, 235, 0.1);
-  --code-bg: #f3f5f8;
-  --code-header: #e8ecf2;
   --quote-border: #cbd5e1;
   --table-stripe: #f8f9fb;
   --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
@@ -29,11 +27,40 @@
   --alert-caution: #dc2626;
   --alert-caution-bg: rgba(220, 38, 38, 0.08);
 
-  --tok-comment: #6e7781;
-  --tok-string: #0a6c3e;
-  --tok-keyword: #cf222e;
-  --tok-number: #0550ae;
-  --tok-tag: #116329;
+  /* Code block theme: VS Code Dark+ (always dark, matching VS Code's default dark skin) */
+  --code-bg: #1f1f1f;
+  --code-header: #181818;
+  --code-border: #2b2b2b;
+  --code-text: #d4d4d4;
+  --code-header-text: #cccccc;
+  --code-line-num: #6e7681;
+  --code-line-hover: rgba(255, 255, 255, 0.04);
+  --code-btn-bg: rgba(255, 255, 255, 0.06);
+  --code-btn-border: rgba(255, 255, 255, 0.14);
+  --code-btn-text: #cccccc;
+  --code-btn-hover: rgba(255, 255, 255, 0.14);
+  --code-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+
+  --tok-comment: #6a9955;
+  --tok-string: #ce9178;
+  --tok-keyword: #569cd6;
+  --tok-control: #c586c0;
+  --tok-function: #dcdcaa;
+  --tok-property: #9cdcfe;
+  --tok-variable: #9cdcfe;
+  --tok-class: #4ec9b0;
+  --tok-builtin: #4fc1ff;
+  --tok-number: #b5cea8;
+  --tok-constant: #569cd6;
+  --tok-color: #ce9178;
+  --tok-tag: #569cd6;
+  --tok-attr: #9cdcfe;
+  --tok-doctype: #569cd6;
+  --tok-operator: #d4d4d4;
+  --tok-punct: #d4d4d4;
+  --tok-value: #ce9178;
+  --tok-css-prop: #9cdcfe;
+  --tok-css-selector: #d7ba7d;
 
   --topbar-height: 54px;
   --tabbar-height: 40px;
@@ -54,8 +81,6 @@
   --accent: #58a6ff;
   --accent-hover: #79b8ff;
   --accent-soft: rgba(88, 166, 255, 0.14);
-  --code-bg: #12161d;
-  --code-header: #1d2430;
   --quote-border: #3d4859;
   --table-stripe: #1a2029;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
@@ -72,11 +97,40 @@
   --alert-caution: #f85149;
   --alert-caution-bg: rgba(248, 81, 73, 0.12);
 
-  --tok-comment: #8b949e;
-  --tok-string: #7ee787;
-  --tok-keyword: #ff7b72;
-  --tok-number: #79c0ff;
-  --tok-tag: #7ee787;
+  /* Code block theme: VS Code Dark+ */
+  --code-bg: #1f1f1f;
+  --code-header: #181818;
+  --code-border: #2b2b2b;
+  --code-text: #d4d4d4;
+  --code-header-text: #cccccc;
+  --code-line-num: #6e7681;
+  --code-line-hover: rgba(255, 255, 255, 0.04);
+  --code-btn-bg: rgba(255, 255, 255, 0.06);
+  --code-btn-border: rgba(255, 255, 255, 0.14);
+  --code-btn-text: #cccccc;
+  --code-btn-hover: rgba(255, 255, 255, 0.14);
+  --code-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+
+  --tok-comment: #6a9955;
+  --tok-string: #ce9178;
+  --tok-keyword: #569cd6;
+  --tok-control: #c586c0;
+  --tok-function: #dcdcaa;
+  --tok-property: #9cdcfe;
+  --tok-variable: #9cdcfe;
+  --tok-class: #4ec9b0;
+  --tok-builtin: #4fc1ff;
+  --tok-number: #b5cea8;
+  --tok-constant: #569cd6;
+  --tok-color: #ce9178;
+  --tok-tag: #569cd6;
+  --tok-attr: #9cdcfe;
+  --tok-doctype: #569cd6;
+  --tok-operator: #d4d4d4;
+  --tok-punct: #d4d4d4;
+  --tok-value: #ce9178;
+  --tok-css-prop: #9cdcfe;
+  --tok-css-selector: #d7ba7d;
 }
 
 * {
@@ -517,7 +571,7 @@ body {
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: var(--code-bg);
+  background: var(--surface-subtle);
   color: var(--text);
   font-family: var(--font-mono);
   font-size: 13.5px;
@@ -742,84 +796,204 @@ body {
 .markdown-body code {
   padding: 0.18em 0.42em;
   border-radius: 5px;
-  background: var(--code-bg);
+  background: var(--surface-subtle);
   font-family: var(--font-mono);
   font-size: 0.87em;
 }
 
-/* Code blocks */
+/* Code blocks (VS Code Light+ / Dark+) */
 .code-block {
-  margin: 1.1em 0;
-  border: 1px solid var(--border);
+  margin: 1.25em 0;
+  border: 1px solid var(--code-border);
   border-radius: 10px;
   overflow: hidden;
   background: var(--code-bg);
+  box-shadow: var(--code-shadow);
 }
 
 .code-block-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 34px;
-  padding: 0 12px;
+  height: 36px;
+  padding: 0 12px 0 14px;
   background: var(--code-header);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--code-border);
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--code-header-text);
 }
 
 .code-lang {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   font-weight: 600;
-  text-transform: lowercase;
+  letter-spacing: 0.01em;
+  color: var(--code-header-text);
 }
+
+.code-lang-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #64748b;
+}
+
+.code-lang-js .code-lang-dot { background: #e3c200; }
+.code-lang-php .code-lang-dot { background: #777bb4; }
+.code-lang-html .code-lang-dot { background: #e34f26; }
+.code-lang-css .code-lang-dot { background: #2965f1; }
 
 .code-copy-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  border: none;
-  border-radius: 5px;
-  padding: 3px 8px;
-  background: transparent;
-  color: var(--text-muted);
+  border: 1px solid var(--code-btn-border);
+  border-radius: 6px;
+  padding: 3px 9px;
+  background: var(--code-btn-bg);
+  color: var(--code-btn-text);
   font-family: inherit;
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
 .code-copy-btn:hover {
-  background: var(--surface-hover);
-  color: var(--text);
+  background: var(--code-btn-hover);
+  color: var(--code-text);
 }
 
 .code-copy-btn.copied {
   color: var(--alert-tip);
+  border-color: var(--alert-tip);
 }
 
 .code-block pre {
   margin: 0;
-  padding: 14px 16px;
+  padding: 14px 0;
   overflow-x: auto;
+  background: var(--code-bg);
+  color: var(--code-text);
   font-family: var(--font-mono);
   font-size: 13.5px;
-  line-height: 1.6;
+  line-height: 1.65;
+  tab-size: 2;
 }
 
 .code-block pre code {
+  display: block;
   padding: 0;
   background: transparent;
+  color: inherit;
   font-size: inherit;
+  counter-reset: code-line;
+  min-width: max-content;
 }
 
-/* Lightweight syntax highlighting tokens */
-.tok-comment { color: var(--tok-comment); font-style: italic; }
+.code-block .code-line {
+  display: block;
+  padding: 0 18px 0 0;
+  counter-increment: code-line;
+}
+
+.code-block .code-line:hover {
+  background: var(--code-line-hover);
+}
+
+.code-block .code-line::before {
+  content: counter(code-line);
+  display: inline-block;
+  width: 44px;
+  padding-right: 16px;
+  margin-right: 2px;
+  text-align: right;
+  color: var(--code-line-num);
+  user-select: none;
+  font-size: 12px;
+}
+
+/* Syntax highlighting tokens (VS Code palette) */
+.tok-comment { color: var(--tok-comment); }
 .tok-string { color: var(--tok-string); }
-.tok-keyword { color: var(--tok-keyword); font-weight: 600; }
+.tok-keyword { color: var(--tok-keyword); }
+.tok-control { color: var(--tok-control); }
+.tok-function { color: var(--tok-function); }
+.tok-property { color: var(--tok-property); }
+.tok-variable { color: var(--tok-variable); }
+.tok-class { color: var(--tok-class); }
+.tok-builtin { color: var(--tok-builtin); }
 .tok-number { color: var(--tok-number); }
+.tok-constant { color: var(--tok-constant); }
+.tok-color { color: var(--tok-color); }
+.tok-tag { color: var(--tok-tag); }
+.tok-attr { color: var(--tok-attr); }
+.tok-doctype { color: var(--tok-doctype); }
+.tok-operator { color: var(--tok-operator); }
+.tok-punct { color: var(--tok-punct); }
+.tok-value { color: var(--tok-value); }
+
+/* CSS-specific VS Code token colors */
+.code-block-css .tok-tag,
+.code-block-css .tok-class,
+.code-block-css .tok-variable { color: var(--tok-css-selector); }
+.code-block-css .tok-property { color: var(--tok-css-prop); }
+.code-block-css .tok-constant { color: var(--tok-value); }
+.code-block-css .tok-function { color: var(--tok-css-selector); }
+
+/* VS Code Dark+ Diff lines */
+.code-block-diff .code-line {
+  padding-right: 18px;
+}
+
+.code-block-diff .diff-sign {
+  display: inline-block;
+  width: 16px;
+  text-align: center;
+  margin-right: 6px;
+  font-weight: 700;
+}
+
+.code-block-diff .code-line.diff-add {
+  background: rgba(155, 185, 85, 0.16);
+  box-shadow: inset 3px 0 0 #487e02;
+}
+
+.code-block-diff .code-line.diff-add:hover {
+  background: rgba(155, 185, 85, 0.24);
+}
+
+.code-block-diff .code-line.diff-add .diff-sign {
+  color: #89d185;
+}
+
+.code-block-diff .code-line.diff-del {
+  background: rgba(255, 0, 0, 0.14);
+  box-shadow: inset 3px 0 0 #f14c4c;
+}
+
+.code-block-diff .code-line.diff-del:hover {
+  background: rgba(255, 0, 0, 0.21);
+}
+
+.code-block-diff .code-line.diff-del .diff-sign {
+  color: #f48771;
+}
+
+.code-block-diff .code-line.diff-hunk {
+  background: rgba(55, 148, 255, 0.12);
+  color: #4fc1ff;
+  font-weight: 600;
+  padding-left: 8px;
+}
+
+.code-block-diff .code-line.diff-meta {
+  color: #858585;
+  padding-left: 8px;
+}
 
 /* Tables */
 .table-wrap {
