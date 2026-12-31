@@ -522,7 +522,24 @@ body{margin:0;padding:32px 24px 64px;background:var(--surface);color:var(--text)
 .markdown-body img{max-width:100%;height:auto;border-radius:8px}
 .frontmatter{margin-bottom:20px;border:1px solid var(--border);border-radius:9px;background:var(--surface-subtle);overflow:hidden;font-size:13px}
 .frontmatter summary{padding:8px 14px;cursor:pointer;color:var(--text-muted);font-weight:600}.frontmatter pre{margin:0;padding:10px 14px 12px;border-top:1px solid var(--border);font-family:var(--font-mono);font-size:12.5px;color:var(--text-muted);overflow-x:auto}
-@media print{.code-copy-btn{display:none!important}.code-block{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.toc-panel{position:relative;width:var(--toc-width,260px);min-width:180px;max-width:560px;flex-shrink:0;border-left:1px solid var(--border);background:var(--bg);display:flex;flex-direction:column;overflow:visible}
+.toc-resizer{position:absolute;top:0;bottom:0;left:-4px;width:8px;cursor:col-resize;z-index:6;touch-action:none}
+.toc-resizer::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;background:transparent;transition:background .14s ease}
+.toc-resizer:hover::after,body.resizing-toc .toc-resizer::after{background:var(--accent)}
+body.resizing-toc{cursor:col-resize!important;user-select:none!important}
+.toc-header{padding:14px 16px 10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-soft);border-bottom:1px solid var(--border)}
+.toc-list{flex:1;overflow-y:auto;padding:10px 8px 20px;display:flex;flex-direction:column;gap:2px}
+.toc-empty{padding:12px 10px;font-size:13px;color:var(--text-soft)}
+.toc-link{display:block;flex-shrink:0;padding:6px 10px;border-radius:6px;color:var(--text-muted);text-decoration:none;font-size:13px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .12s ease,color .12s ease}
+.toc-link:hover{background:var(--surface-subtle);color:var(--text)}
+.toc-link.level-2{padding-left:18px}.toc-link.level-3{padding-left:30px;font-size:12.5px}
+.toc-link.level-4{padding-left:42px;font-size:12.5px;color:var(--text-muted)}.toc-link.level-5,.toc-link.level-6{padding-left:52px;font-size:12px;color:var(--text-muted)}
+[data-theme="dark"] .toc-panel{background:#141920}[data-theme="dark"] .toc-header{color:#b8c2cf}
+[data-theme="dark"] .toc-link{color:#d8e0ea}[data-theme="dark"] .toc-link.level-3{color:#cbd4e1}
+[data-theme="dark"] .toc-link.level-4,[data-theme="dark"] .toc-link.level-5,[data-theme="dark"] .toc-link.level-6{color:#b8c2cf}
+[data-theme="dark"] .toc-link:hover{background:#232a36;color:#fff}
+[hidden]{display:none!important}
+@media print{.code-copy-btn,.toc-panel{display:none!important}.code-block{break-inside:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 `;
   }
 
@@ -532,89 +549,193 @@ body{margin:0;padding:32px 24px 64px;background:var(--surface);color:var(--text)
     if (!tab) return;
 
     const theme = document.documentElement.getAttribute('data-theme') || 'light';
+    const currentTocWidth = getComputedStyle(document.documentElement).getPropertyValue('--toc-width').trim() || `${DEFAULT_TOC_WIDTH}px`;
+    const tocHiddenAttr = state.tocOpen ? '' : ' hidden';
+    const tocPressed = String(state.tocOpen);
     const baseName = tab.name.replace(/\.(md|markdown|mdown|mkd)$/i, '');
     const safeTitle = window.MarkdownEngine.escapeHtml(baseName);
     const styles = getExportStyles();
 
     const docHtml = `<!DOCTYPE html>
-<html lang="ko" data-theme="${theme}">
+<html lang="ko" data-theme="${theme}" style="--toc-width: ${currentTocWidth};">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${safeTitle}</title>
   <style>
 ${styles}
-  html, body { height: auto; overflow: auto; background: var(--surface); color: var(--text); }
-  .export-page { padding: 28px 32px 64px; }
-  .export-theme-btn {
+  html, body { height: 100%; margin: 0; overflow: hidden; background: var(--surface); color: var(--text); }
+  .export-shell { display: flex; height: 100vh; width: 100%; background: var(--surface); position: relative; }
+  .export-scroll { flex: 1; min-width: 0; overflow-y: auto; padding: 28px 32px 64px; scroll-behavior: smooth; }
+  .export-actions {
     position: fixed;
-    top: 16px;
-    right: 20px;
+    top: 14px;
+    right: 18px;
     z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .export-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
+    gap: 6px;
     height: 34px;
-    padding: 0;
+    padding: 0 12px;
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--surface);
     color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
   }
-  .export-theme-btn:hover {
-    background: var(--surface-subtle);
-    color: var(--text);
+  .export-btn:hover { background: var(--surface-subtle); color: var(--text); }
+  .export-btn[aria-pressed="true"] {
+    background: var(--accent-soft, rgba(37, 99, 235, 0.1));
+    color: var(--accent);
+    border-color: transparent;
   }
+  .export-theme-btn { width: 34px; padding: 0; }
   .export-theme-btn .icon-sun { display: none; }
   [data-theme="dark"] .export-theme-btn .icon-sun { display: block; }
   [data-theme="dark"] .export-theme-btn .icon-moon { display: none; }
+  .toc-panel { height: 100vh; }
+  .toc-header { padding-top: 18px; padding-bottom: 14px; }
+  @media (max-width: 900px) {
+    .export-scroll { padding: 20px 18px 52px; }
+    .toc-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 40; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25); }
+  }
   @media print {
-    .export-theme-btn { display: none !important; }
-    .export-page { padding: 0; }
+    html, body, .export-shell, .export-scroll { height: auto !important; overflow: visible !important; display: block !important; }
+    .export-actions, .toc-panel { display: none !important; }
+    .export-scroll { padding: 0 !important; }
   }
   </style>
 </head>
 <body>
-  <button id="exportThemeBtn" class="export-theme-btn" type="button" title="테마 전환" aria-label="테마 전환">
-    <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="5" />
-      <line x1="12" y1="1" x2="12" y2="3" />
-      <line x1="12" y1="21" x2="12" y2="23" />
-      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-      <line x1="1" y1="12" x2="3" y2="12" />
-      <line x1="21" y1="12" x2="23" y2="12" />
-      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-    </svg>
-    <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-    </svg>
-  </button>
-  <main class="export-page">
-    <div class="doc-container">
-      <div class="doc-meta">${els.docMeta.innerHTML}</div>
-      <article class="markdown-body">${tab.html}</article>
-    </div>
-  </main>
+  <div class="export-actions">
+    <button id="exportTocBtn" class="export-btn" type="button" title="목차 열기/닫기" aria-pressed="${tocPressed}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="8" y1="6" x2="21" y2="6" />
+        <line x1="8" y1="12" x2="21" y2="12" />
+        <line x1="8" y1="18" x2="21" y2="18" />
+        <line x1="3" y1="6" x2="3.01" y2="6" />
+        <line x1="3" y1="12" x2="3.01" y2="12" />
+        <line x1="3" y1="18" x2="3.01" y2="18" />
+      </svg>
+      <span>목차</span>
+    </button>
+    <button id="exportThemeBtn" class="export-btn export-theme-btn" type="button" title="테마 전환" aria-label="테마 전환">
+      <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="5" />
+        <line x1="12" y1="1" x2="12" y2="3" />
+        <line x1="12" y1="21" x2="12" y2="23" />
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+        <line x1="1" y1="12" x2="3" y2="12" />
+        <line x1="21" y1="12" x2="23" y2="12" />
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+      </svg>
+      <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      </svg>
+    </button>
+  </div>
+  <div class="export-shell">
+    <main id="exportScroll" class="export-scroll">
+      <div class="doc-container">
+        <div class="doc-meta">${els.docMeta.innerHTML}</div>
+        <article class="markdown-body">${tab.html}</article>
+      </div>
+    </main>
+    <aside id="tocPanel" class="toc-panel" aria-label="문서 목차"${tocHiddenAttr}>
+      <div id="tocResizer" class="toc-resizer" role="separator" aria-orientation="vertical" aria-label="목차 너비 조절" title="드래그하여 너비 조절 (더블클릭: 기본 크기)"></div>
+      <div class="toc-header"><span>목차</span></div>
+      <nav id="tocList" class="toc-list">${els.tocList.innerHTML}</nav>
+    </aside>
+  </div>
   <script>
     (function () {
-      var KEY = 'md-export-theme';
-      var btn = document.getElementById('exportThemeBtn');
+      var THEME_KEY = 'md-export-theme';
+      var TOC_KEY = 'md-export-toc-width';
+      var DEFAULT_W = 260, MIN_W = 180, MAX_W = 560;
+      var themeBtn = document.getElementById('exportThemeBtn');
+      var tocBtn = document.getElementById('exportTocBtn');
+      var tocPanel = document.getElementById('tocPanel');
+      var tocResizer = document.getElementById('tocResizer');
+      var tocList = document.getElementById('tocList');
+
       try {
-        var saved = localStorage.getItem(KEY);
-        if (saved === 'dark' || saved === 'light') {
-          document.documentElement.setAttribute('data-theme', saved);
+        var savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
         }
       } catch (e) {}
-      btn.addEventListener('click', function () {
+
+      themeBtn.addEventListener('click', function () {
         var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', next);
-        try { localStorage.setItem(KEY, next); } catch (e) {}
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      });
+
+      tocBtn.addEventListener('click', function () {
+        var willOpen = tocPanel.hidden;
+        tocPanel.hidden = !willOpen;
+        tocBtn.setAttribute('aria-pressed', String(willOpen));
+      });
+
+      tocList.addEventListener('click', function (e) {
+        var a = e.target.closest('a[href^="#"]');
+        if (!a) return;
+        e.preventDefault();
+        var id = decodeURIComponent(a.getAttribute('href').slice(1));
+        var target = document.getElementById(id);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      function applyW(w) {
+        var max = Math.min(MAX_W, Math.floor(window.innerWidth * 0.55));
+        var clamped = Math.max(MIN_W, Math.min(max, Math.round(w)));
+        document.documentElement.style.setProperty('--toc-width', clamped + 'px');
+        return clamped;
+      }
+      try {
+        var savedW = Number(localStorage.getItem(TOC_KEY));
+        if (savedW >= MIN_W) applyW(savedW);
+      } catch (e) {}
+
+      var dragging = false;
+      tocResizer.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        dragging = true;
+        document.body.classList.add('resizing-toc');
+        tocResizer.setPointerCapture(e.pointerId);
+      });
+      tocResizer.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        applyW(window.innerWidth - e.clientX);
+      });
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        document.body.classList.remove('resizing-toc');
+        if (e && tocResizer.hasPointerCapture(e.pointerId)) tocResizer.releasePointerCapture(e.pointerId);
+        var w = parseInt(getComputedStyle(tocPanel).width, 10);
+        try { if (w) localStorage.setItem(TOC_KEY, String(w)); } catch (err) {}
+      }
+      tocResizer.addEventListener('pointerup', endDrag);
+      tocResizer.addEventListener('pointercancel', endDrag);
+      tocResizer.addEventListener('dblclick', function () {
+        var reset = applyW(DEFAULT_W);
+        try { localStorage.setItem(TOC_KEY, String(reset)); } catch (err) {}
       });
     })();
     document.addEventListener('click', async function (e) {
