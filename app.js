@@ -37,6 +37,11 @@
     tocPanel: document.getElementById('tocPanel'),
     tocResizer: document.getElementById('tocResizer'),
     tocList: document.getElementById('tocList'),
+    exportWrap: document.getElementById('exportWrap'),
+    exportBtn: document.getElementById('exportBtn'),
+    exportMenu: document.getElementById('exportMenu'),
+    exportHtmlBtn: document.getElementById('exportHtmlBtn'),
+    exportPdfBtn: document.getElementById('exportPdfBtn'),
     themeToggleBtn: document.getElementById('themeToggleBtn'),
     toastContainer: document.getElementById('toastContainer')
   };
@@ -307,6 +312,8 @@
     els.viewerShell.hidden = !hasDoc;
     els.viewModeBtn.hidden = !hasDoc;
     els.tocToggleBtn.hidden = !hasDoc;
+    if (els.exportWrap) els.exportWrap.hidden = !hasDoc;
+    if (!hasDoc) closeExportMenu();
 
     if (!hasDoc) {
       document.title = 'Markdown Viewer';
@@ -429,6 +436,238 @@
     handleFiles(e.dataTransfer.files);
   });
 
+  // ---------- Export (HTML / PDF) ----------
+  function closeExportMenu() {
+    if (!els.exportMenu || !els.exportBtn || !els.exportWrap) return;
+    els.exportMenu.hidden = true;
+    els.exportWrap.classList.remove('open');
+    els.exportBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleExportMenu() {
+    if (!els.exportMenu || !els.exportBtn || !els.exportWrap) return;
+    const willOpen = els.exportMenu.hidden;
+    els.exportMenu.hidden = !willOpen;
+    els.exportWrap.classList.toggle('open', willOpen);
+    els.exportBtn.setAttribute('aria-expanded', String(willOpen));
+  }
+
+  function getExportStyles() {
+    // Try collecting the exact live stylesheet rules (works on http/https)
+    const collected = [];
+    for (const sheet of Array.from(document.styleSheets || [])) {
+      try {
+        const rules = sheet.cssRules;
+        if (!rules) continue;
+        for (const rule of Array.from(rules)) {
+          collected.push(rule.cssText);
+        }
+      } catch {
+        // file:// CORS restriction — fall through to embedded stylesheet below
+      }
+    }
+    if (collected.length > 0) {
+      return collected.join('\n');
+    }
+
+    // Complete self-contained fallback for file:// usage
+    return `
+:root{--bg:#f6f7f9;--surface:#fff;--surface-subtle:#f1f3f6;--border:#dfe3ea;--text:#1c2128;--text-muted:#5b6472;--text-soft:#7b8494;--accent:#2563eb;--quote-border:#cbd5e1;--table-stripe:#f8f9fb;--code-bg:#1f1f1f;--code-header:#181818;--code-border:#2b2b2b;--code-text:#d4d4d4;--code-header-text:#ccc;--code-line-num:#6e7681;--code-line-hover:rgba(255,255,255,.04);--code-btn-bg:rgba(255,255,255,.06);--code-btn-border:rgba(255,255,255,.14);--code-btn-text:#ccc;--code-btn-hover:rgba(255,255,255,.14);--tok-comment:#6a9955;--tok-string:#ce9178;--tok-keyword:#569cd6;--tok-control:#c586c0;--tok-function:#dcdcaa;--tok-property:#9cdcfe;--tok-variable:#9cdcfe;--tok-class:#4ec9b0;--tok-builtin:#4fc1ff;--tok-number:#b5cea8;--tok-constant:#569cd6;--tok-color:#ce9178;--tok-tag:#569cd6;--tok-attr:#9cdcfe;--tok-doctype:#569cd6;--tok-operator:#d4d4d4;--tok-punct:#d4d4d4;--tok-value:#ce9178;--tok-css-prop:#9cdcfe;--tok-css-selector:#d7ba7d;--alert-note:#2563eb;--alert-note-bg:rgba(37,99,235,.08);--alert-tip:#16a34a;--alert-tip-bg:rgba(22,163,74,.08);--alert-important:#7c3aed;--alert-important-bg:rgba(124,58,237,.08);--alert-warning:#d97706;--alert-warning-bg:rgba(217,119,6,.09);--alert-caution:#dc2626;--alert-caution-bg:rgba(220,38,38,.08);--font-sans:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif;--font-mono:"JetBrains Mono","Cascadia Code","Fira Code",Consolas,"Courier New",monospace}
+[data-theme="dark"]{--bg:#0f1217;--surface:#161b22;--surface-subtle:#1c222b;--border:#2a323f;--text:#e6edf3;--text-muted:#9aa4b2;--text-soft:#768191;--accent:#58a6ff;--quote-border:#3d4859;--table-stripe:#1a2029}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 24px 64px;background:var(--surface);color:var(--text);font-family:var(--font-sans);font-size:15.5px;line-height:1.75;-webkit-font-smoothing:antialiased}
+.doc-container{max-width:1200px;margin:0 auto}
+.doc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid var(--border);font-size:12.5px;color:var(--text-soft)}
+.doc-meta-name{font-weight:600;color:var(--text-muted);font-family:var(--font-mono);font-size:12px}
+.doc-meta-sep{opacity:.45}
+.markdown-body>*:first-child{margin-top:0}
+.markdown-body h1,.markdown-body h2,.markdown-body h3,.markdown-body h4,.markdown-body h5,.markdown-body h6{margin:1.6em 0 .65em;font-weight:700;line-height:1.3;letter-spacing:-.015em}
+.markdown-body h1{font-size:1.95em;padding-bottom:.3em;border-bottom:1px solid var(--border)}
+.markdown-body h2{font-size:1.5em;padding-bottom:.28em;border-bottom:1px solid var(--border)}
+.markdown-body h3{font-size:1.25em}.markdown-body h4{font-size:1.05em}.markdown-body h5{font-size:.95em}.markdown-body h6{font-size:.9em;color:var(--text-muted)}
+.markdown-body p{margin:0 0 1em}.markdown-body a{color:var(--accent);text-decoration:none}.markdown-body a:hover{text-decoration:underline}
+.markdown-body hr{height:1px;margin:1.8em 0;border:none;background:var(--border)}
+.markdown-body ul,.markdown-body ol{margin:0 0 1em;padding-left:1.65em}.markdown-body li{margin:.28em 0}
+.markdown-body ul.task-list{list-style:none;padding-left:.2em}.markdown-body li.task-item{display:flex;align-items:flex-start;gap:8px}
+.markdown-body li.task-item.checked>span{color:var(--text-soft);text-decoration:line-through}
+.markdown-body blockquote{margin:1em 0;padding:.2em 0 .2em 1em;border-left:4px solid var(--quote-border);color:var(--text-muted)}
+.md-alert{margin:1.1em 0;padding:12px 16px;border-left:4px solid var(--alert-note);border-radius:0 8px 8px 0;background:var(--alert-note-bg)}
+.md-alert-title{font-size:13px;font-weight:700;margin-bottom:4px;color:var(--alert-note)}
+.md-alert-tip{border-left-color:var(--alert-tip);background:var(--alert-tip-bg)}.md-alert-tip .md-alert-title{color:var(--alert-tip)}
+.md-alert-important{border-left-color:var(--alert-important);background:var(--alert-important-bg)}.md-alert-important .md-alert-title{color:var(--alert-important)}
+.md-alert-warning{border-left-color:var(--alert-warning);background:var(--alert-warning-bg)}.md-alert-warning .md-alert-title{color:var(--alert-warning)}
+.md-alert-caution{border-left-color:var(--alert-caution);background:var(--alert-caution-bg)}.md-alert-caution .md-alert-title{color:var(--alert-caution)}
+.markdown-body code{padding:.18em .42em;border-radius:5px;background:var(--surface-subtle);font-family:var(--font-mono);font-size:.87em}
+.code-block{margin:1.25em 0;border:1px solid var(--code-border);border-radius:10px;overflow:hidden;background:var(--code-bg)}
+.code-block-header{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 12px 0 14px;background:var(--code-header);border-bottom:1px solid var(--code-border);font-size:12px;color:var(--code-header-text)}
+.code-lang{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--code-header-text)}
+.code-lang-dot{width:8px;height:8px;border-radius:50%;background:#64748b}
+.code-lang-js .code-lang-dot{background:#e3c200}.code-lang-php .code-lang-dot{background:#777bb4}.code-lang-html .code-lang-dot{background:#e34f26}.code-lang-css .code-lang-dot{background:#2965f1}
+.code-copy-btn{border:1px solid var(--code-btn-border);border-radius:6px;padding:3px 9px;background:var(--code-btn-bg);color:var(--code-btn-text);font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+.code-copy-btn:hover{background:var(--code-btn-hover)}
+.code-block pre{margin:0;padding:14px 0;overflow-x:auto;background:var(--code-bg);color:var(--code-text);font-family:var(--font-mono);font-size:13.5px;line-height:1.65;tab-size:2}
+.code-block pre code{display:block;padding:0;background:transparent;color:inherit;font-size:inherit;counter-reset:code-line;min-width:max-content}
+.code-block .code-line{display:block;min-height:1.65em;padding:0 18px 0 0;counter-increment:code-line}
+.code-block .code-line::before{content:counter(code-line);display:inline-block;width:44px;padding-right:16px;margin-right:2px;text-align:right;color:var(--code-line-num);user-select:none;font-size:12px}
+.tok-comment{color:var(--tok-comment)}.tok-string{color:var(--tok-string)}.tok-keyword{color:var(--tok-keyword)}.tok-control{color:var(--tok-control)}.tok-function{color:var(--tok-function)}.tok-property{color:var(--tok-property)}.tok-variable{color:var(--tok-variable)}.tok-class{color:var(--tok-class)}.tok-builtin{color:var(--tok-builtin)}.tok-number{color:var(--tok-number)}.tok-constant{color:var(--tok-constant)}.tok-color{color:var(--tok-color)}.tok-tag{color:var(--tok-tag)}.tok-attr{color:var(--tok-attr)}.tok-doctype{color:var(--tok-doctype)}.tok-operator{color:var(--tok-operator)}.tok-punct{color:var(--tok-punct)}.tok-value{color:var(--tok-value)}
+.code-block-css .tok-tag,.code-block-css .tok-class,.code-block-css .tok-variable,.code-block-css .tok-function{color:var(--tok-css-selector)}.code-block-css .tok-property{color:var(--tok-css-prop)}.code-block-css .tok-constant{color:var(--tok-value)}
+.code-block-diff .diff-sign{display:inline-block;width:16px;text-align:center;margin-right:6px;font-weight:700}
+.code-block-diff .code-line.diff-add{background:rgba(155,185,85,.16);box-shadow:inset 3px 0 0 #487e02}.code-block-diff .code-line.diff-add .diff-sign{color:#89d185}
+.code-block-diff .code-line.diff-del{background:rgba(255,0,0,.14);box-shadow:inset 3px 0 0 #f14c4c}.code-block-diff .code-line.diff-del .diff-sign{color:#f48771}
+.code-block-diff .code-line.diff-hunk{background:rgba(55,148,255,.12);color:#4fc1ff;font-weight:600;padding-left:8px}.code-block-diff .code-line.diff-meta{color:#858585;padding-left:8px}
+.table-wrap{margin:1.1em 0;overflow-x:auto;border:1px solid var(--border);border-radius:9px}
+.markdown-body table{width:100%;border-collapse:collapse;font-size:14px}.markdown-body th,.markdown-body td{padding:9px 13px;border-bottom:1px solid var(--border);text-align:left}
+.markdown-body th{background:var(--surface-subtle);font-weight:700}.markdown-body tr:last-child td{border-bottom:none}
+.markdown-body tbody tr:nth-child(even){background:var(--table-stripe)}.markdown-body td+td,.markdown-body th+th{border-left:1px solid var(--border)}
+.markdown-body img{max-width:100%;height:auto;border-radius:8px}
+.frontmatter{margin-bottom:20px;border:1px solid var(--border);border-radius:9px;background:var(--surface-subtle);overflow:hidden;font-size:13px}
+.frontmatter summary{padding:8px 14px;cursor:pointer;color:var(--text-muted);font-weight:600}.frontmatter pre{margin:0;padding:10px 14px 12px;border-top:1px solid var(--border);font-family:var(--font-mono);font-size:12.5px;color:var(--text-muted);overflow-x:auto}
+@media print{.code-copy-btn{display:none!important}.code-block{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+`;
+  }
+
+  function exportAsHtml() {
+    closeExportMenu();
+    const tab = getActiveTab();
+    if (!tab) return;
+
+    const theme = document.documentElement.getAttribute('data-theme') || 'light';
+    const baseName = tab.name.replace(/\.(md|markdown|mdown|mkd)$/i, '');
+    const safeTitle = window.MarkdownEngine.escapeHtml(baseName);
+    const styles = getExportStyles();
+
+    const docHtml = `<!DOCTYPE html>
+<html lang="ko" data-theme="${theme}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeTitle}</title>
+  <style>
+${styles}
+  html, body { height: auto; overflow: auto; background: var(--surface); color: var(--text); }
+  .export-page { padding: 28px 32px 64px; }
+  .export-theme-btn {
+    position: fixed;
+    top: 16px;
+    right: 20px;
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .export-theme-btn:hover {
+    background: var(--surface-subtle);
+    color: var(--text);
+  }
+  .export-theme-btn .icon-sun { display: none; }
+  [data-theme="dark"] .export-theme-btn .icon-sun { display: block; }
+  [data-theme="dark"] .export-theme-btn .icon-moon { display: none; }
+  @media print {
+    .export-theme-btn { display: none !important; }
+    .export-page { padding: 0; }
+  }
+  </style>
+</head>
+<body>
+  <button id="exportThemeBtn" class="export-theme-btn" type="button" title="테마 전환" aria-label="테마 전환">
+    <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="5" />
+      <line x1="12" y1="1" x2="12" y2="3" />
+      <line x1="12" y1="21" x2="12" y2="23" />
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+      <line x1="1" y1="12" x2="3" y2="12" />
+      <line x1="21" y1="12" x2="23" y2="12" />
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+    </svg>
+    <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+  </button>
+  <main class="export-page">
+    <div class="doc-container">
+      <div class="doc-meta">${els.docMeta.innerHTML}</div>
+      <article class="markdown-body">${tab.html}</article>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var KEY = 'md-export-theme';
+      var btn = document.getElementById('exportThemeBtn');
+      try {
+        var saved = localStorage.getItem(KEY);
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+      btn.addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem(KEY, next); } catch (e) {}
+      });
+    })();
+    document.addEventListener('click', async function (e) {
+      var btn = e.target.closest('[data-copy-code]');
+      if (!btn) return;
+      var block = btn.closest('.code-block');
+      var codeEl = block ? block.querySelector('pre code') : null;
+      if (!codeEl) return;
+      var lines = codeEl.querySelectorAll('.code-line');
+      var text = lines.length ? Array.from(lines).map(function (el) { return el.textContent; }).join('\\n') : (codeEl.textContent || '');
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = '복사됨';
+        setTimeout(function () { btn.textContent = '복사'; }, 1600);
+      } catch (err) {}
+    });
+  </script>
+</body>
+</html>`;
+
+    const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${baseName}.html`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showToast(`${baseName}.html 저장 완료`);
+  }
+
+  function exportAsPdf() {
+    closeExportMenu();
+    const tab = getActiveTab();
+    if (!tab) return;
+
+    const wasRaw = state.viewMode === 'raw';
+    if (wasRaw) {
+      state.viewMode = 'preview';
+      renderViewer();
+    }
+
+    showToast('인쇄 창에서 "배경 그래픽"을 켜면 화면과 동일하게 저장됩니다.');
+    requestAnimationFrame(() => {
+      window.print();
+      if (wasRaw) {
+        state.viewMode = 'raw';
+        renderViewer();
+      }
+    });
+  }
+
   // ---------- Events ----------
   els.openFilesBtn.addEventListener('click', openFilePicker);
   els.emptyOpenBtn.addEventListener('click', (e) => {
@@ -461,7 +700,29 @@
 
   els.themeToggleBtn.addEventListener('click', toggleTheme);
 
+  if (els.exportBtn) {
+    els.exportBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleExportMenu();
+    });
+  }
+  if (els.exportHtmlBtn) {
+    els.exportHtmlBtn.addEventListener('click', exportAsHtml);
+  }
+  if (els.exportPdfBtn) {
+    els.exportPdfBtn.addEventListener('click', exportAsPdf);
+  }
+
+  document.addEventListener('click', (e) => {
+    if (els.exportWrap && !els.exportWrap.contains(e.target)) {
+      closeExportMenu();
+    }
+  });
+
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeExportMenu();
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') {
       e.preventDefault();
       openFilePicker();

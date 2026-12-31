@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Markdown Viewer</title>
-  <link rel="stylesheet" href="styles.css?v=toc-contrast" />
+  <link rel="stylesheet" href="styles.css?v=export2" />
 </head>
 <body>
   <div class="app">
@@ -41,6 +41,38 @@
           </svg>
           <span>목차</span>
         </button>
+
+        <div id="exportWrap" class="export-wrap" hidden>
+          <button id="exportBtn" class="btn btn-ghost" type="button" title="문서 내보내기" aria-haspopup="menu" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>저장</span>
+            <svg class="export-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div id="exportMenu" class="export-menu" role="menu" hidden>
+            <button id="exportHtmlBtn" class="export-menu-item" type="button" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
+              <span>HTML로 저장 (.html)</span>
+            </button>
+            <button id="exportPdfBtn" class="export-menu-item" type="button" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="12" y1="18" x2="12" y2="12" />
+                <line x1="9" y1="15" x2="15" y2="15" />
+              </svg>
+              <span>PDF로 저장 (.pdf)</span>
+            </button>
+          </div>
+        </div>
 
         <button id="openFilesBtn" class="btn btn-primary" type="button" title="Markdown 파일 열기 (Ctrl+O)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -153,6 +185,6 @@
   <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <script src="markdown.js?v=fix-lines"></script>
-  <script src="app.js?v=toc-resize"></script>
+  <script src="app.js?v=export3"></script>
 </body>
 </html>
