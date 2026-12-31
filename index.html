@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Markdown Viewer</title>
-  <link rel="stylesheet" href="styles.css?v=vscode-diff" />
+  <link rel="stylesheet" href="styles.css?v=toc-contrast" />
 </head>
 <body>
   <div class="app">
@@ -120,6 +120,7 @@
         </div>
 
         <aside id="tocPanel" class="toc-panel" aria-label="문서 목차" hidden>
+          <div id="tocResizer" class="toc-resizer" role="separator" aria-orientation="vertical" aria-label="목차 너비 조절" title="드래그하여 너비 조절 (더블클릭: 기본 크기)"></div>
           <div class="toc-header">
             <span>목차</span>
           </div>
@@ -151,7 +152,7 @@
 
   <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="markdown.js?v=vscode-diff"></script>
-  <script src="app.js?v=vscode-diff"></script>
+  <script src="markdown.js?v=fix-lines"></script>
+  <script src="app.js?v=toc-resize"></script>
 </body>
 </html>

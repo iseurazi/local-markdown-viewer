@@ -3,6 +3,10 @@
 
   const SUPPORTED_EXT = ['.md', '.markdown', '.mdown', '.mkd'];
   const THEME_KEY = 'md-viewer-theme';
+  const TOC_WIDTH_KEY = 'md-viewer-toc-width';
+  const DEFAULT_TOC_WIDTH = 260;
+  const MIN_TOC_WIDTH = 180;
+  const MAX_TOC_WIDTH = 560;
 
   const state = {
     tabs: [],
@@ -31,6 +35,7 @@
     viewModeLabel: document.getElementById('viewModeLabel'),
     tocToggleBtn: document.getElementById('tocToggleBtn'),
     tocPanel: document.getElementById('tocPanel'),
+    tocResizer: document.getElementById('tocResizer'),
     tocList: document.getElementById('tocList'),
     themeToggleBtn: document.getElementById('themeToggleBtn'),
     toastContainer: document.getElementById('toastContainer')
@@ -276,7 +281,9 @@
       const link = document.createElement('a');
       link.href = `#${item.id}`;
       link.className = `toc-link level-${item.level}`;
-      link.textContent = item.text;
+      const cleanLabel = item.text.replace(/`([^`]*)`/g, '$1');
+      link.textContent = cleanLabel;
+      link.title = cleanLabel;
       link.addEventListener('click', (e) => {
         e.preventDefault();
         if (state.viewMode !== 'preview') {
@@ -351,7 +358,11 @@
     if (!codeEl) return;
 
     try {
-      await navigator.clipboard.writeText(codeEl.textContent || '');
+      const lineEls = codeEl.querySelectorAll('.code-line');
+      const textToCopy = lineEls.length > 0
+        ? Array.from(lineEls).map(el => el.textContent).join('\n')
+        : (codeEl.textContent || '');
+      await navigator.clipboard.writeText(textToCopy);
       copyBtn.textContent = '복사됨';
       copyBtn.classList.add('copied');
       setTimeout(() => {
@@ -457,7 +468,68 @@
     }
   });
 
+  // ---------- TOC Resize ----------
+  function clampTocWidth(width) {
+    const maxAllowed = Math.min(MAX_TOC_WIDTH, Math.floor(window.innerWidth * 0.55));
+    return Math.max(MIN_TOC_WIDTH, Math.min(maxAllowed, Math.round(width)));
+  }
+
+  function applyTocWidth(width) {
+    const clamped = clampTocWidth(width);
+    document.documentElement.style.setProperty('--toc-width', `${clamped}px`);
+    return clamped;
+  }
+
+  function initTocResize() {
+    const saved = Number(localStorage.getItem(TOC_WIDTH_KEY));
+    if (Number.isFinite(saved) && saved >= MIN_TOC_WIDTH) {
+      applyTocWidth(saved);
+    } else {
+      applyTocWidth(DEFAULT_TOC_WIDTH);
+    }
+
+    if (!els.tocResizer) return;
+
+    let dragging = false;
+
+    els.tocResizer.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      dragging = true;
+      document.body.classList.add('resizing-toc');
+      els.tocResizer.setPointerCapture(e.pointerId);
+    });
+
+    els.tocResizer.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const newWidth = window.innerWidth - e.clientX;
+      applyTocWidth(newWidth);
+    });
+
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      document.body.classList.remove('resizing-toc');
+      if (e && els.tocResizer.hasPointerCapture(e.pointerId)) {
+        els.tocResizer.releasePointerCapture(e.pointerId);
+      }
+      const current = parseInt(getComputedStyle(els.tocPanel).width, 10);
+      if (Number.isFinite(current)) {
+        localStorage.setItem(TOC_WIDTH_KEY, String(current));
+      }
+    }
+
+    els.tocResizer.addEventListener('pointerup', endDrag);
+    els.tocResizer.addEventListener('pointercancel', endDrag);
+
+    els.tocResizer.addEventListener('dblclick', () => {
+      const reset = applyTocWidth(DEFAULT_TOC_WIDTH);
+      localStorage.setItem(TOC_WIDTH_KEY, String(reset));
+    });
+  }
+
   // ---------- Init ----------
   initTheme();
+  initTocResize();
   renderApp();
 })();

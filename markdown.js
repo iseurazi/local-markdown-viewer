@@ -934,7 +934,7 @@
     });
 
     return {
-      html: rendered.join('\n'),
+      html: rendered.join(''),
       effectiveLang
     };
   }
@@ -957,7 +957,7 @@
       const suffix = '</span>'.repeat(openStack.length);
       return `<span class="code-line">${prefix}${line}${suffix}</span>`;
     });
-    return wrapped.join('\n');
+    return wrapped.join('');
   }
 
   function highlightCode(code, lang) {
